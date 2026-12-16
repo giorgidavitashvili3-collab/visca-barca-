@@ -1,0 +1,2484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GScoresG – Gigi's Football Challenge</title>
+  <style>
+    /* =========================================================================
+       GLOBAL & THEME STYLES (FC Barcelona Blaugrana Arcade Theme)
+       ========================================================================= */
+    :root {
+      --barca-blue: #004d98;
+      --barca-red: #a50044;
+      --barca-gold: #edbb00;
+      --pitch-dark: #0b162a;
+      --panel-bg: rgba(10, 20, 42, 0.88);
+      --panel-border: rgba(237, 187, 0, 0.35);
+      --text-light: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: radial-gradient(circle at top, #13254a 0%, #070e1d 70%, #040812 100%);
+      color: var(--text-light);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Main centered game wrapper */
+    .game-shell {
+      width: 100%;
+      max-width: 960px;
+      padding: 10px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* =========================================================================
+       TOP HUD BAR
+       ========================================================================= */
+    .hud-bar {
+      width: 100%;
+      background: linear-gradient(135deg, rgba(0, 77, 152, 0.42), rgba(165, 0, 68, 0.38));
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .crest-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, var(--barca-blue) 0%, var(--barca-blue) 50%, var(--barca-red) 50%, var(--barca-red) 100%);
+      border: 2px solid var(--barca-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 14px;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      line-height: 1.1;
+      background: linear-gradient(90deg, #ffffff, var(--barca-gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text span {
+      font-size: 11px;
+      color: #cbd5e1;
+      font-weight: 600;
+      display: block;
+    }
+
+    .stats-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: rgba(7, 14, 29, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .stat-pill .label {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-pill .value {
+      font-size: 16px;
+      font-weight: 900;
+      min-width: 18px;
+      text-align: center;
+    }
+
+    .stat-pill.goals .value { color: var(--success); }
+    .stat-pill.misses .value { color: var(--danger); }
+    .stat-pill.attempts .value { color: var(--barca-gold); }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(15, 23, 42, 0.8);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(30, 41, 59, 0.95);
+      border-color: var(--barca-gold);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Shot history dots strip */
+    .attempt-dots {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding-top: 4px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .attempt-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      transition: all 0.25s ease;
+    }
+
+    .attempt-dot.current {
+      border-color: var(--barca-gold);
+      box-shadow: 0 0 10px rgba(237, 187, 0, 0.8);
+      transform: scale(1.18);
+    }
+
+    .attempt-dot.goal {
+      background: var(--success);
+      border-color: #bbf7d0;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+    }
+
+    .attempt-dot.miss {
+      background: var(--danger);
+      border-color: #fecaca;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
+    }
+
+    /* =========================================================================
+       CANVAS STAGE & OVERLAYS
+       ========================================================================= */
+    .stage-container {
+      position: relative;
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(237, 187, 0, 0.35);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+      background: #071226;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: none; /* Smooth drag aiming on mobile */
+      cursor: crosshair;
+    }
+
+    /* Screen overlays (Start, Win, Lose, Draw) */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(8, 17, 36, 0.78) 0%, rgba(4, 9, 20, 0.92) 100%);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 10;
+      opacity: 1;
+      transition: opacity 0.28s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .overlay-card {
+      width: 100%;
+      max-width: 470px;
+      background: linear-gradient(160deg, rgba(12, 26, 54, 0.96) 0%, rgba(19, 14, 34, 0.96) 100%);
+      border: 2px solid rgba(237, 187, 0, 0.5);
+      border-radius: 22px;
+      padding: 24px 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.92) translateY(12px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .blaugrana-ribbon {
+      height: 6px;
+      width: 110px;
+      margin: 0 auto 14px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--barca-blue) 0%, var(--barca-blue) 33%, var(--barca-red) 33%, var(--barca-red) 66%, var(--barca-gold) 66%, var(--barca-gold) 100%);
+    }
+
+    .overlay-title {
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 900;
+      letter-spacing: 1px;
+      line-height: 1.05;
+      margin-bottom: 6px;
+      background: linear-gradient(180deg, #ffffff 10%, var(--barca-gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+    }
+
+    .overlay-title.win-title {
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .overlay-title.lose-title {
+      background: linear-gradient(180deg, #fecaca 0%, #ef4444 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .overlay-title.draw-title {
+      background: linear-gradient(180deg, #e0f2fe 0%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .overlay-subtitle {
+      font-size: clamp(14px, 2.5vw, 17px);
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+    }
+
+    .overlay-tagline {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+    }
+
+    .start-preview-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 10px auto 16px;
+    }
+
+    canvas#gigiPreviewCanvas {
+      width: 148px;
+      height: 128px;
+      border-radius: 16px;
+      background: radial-gradient(circle at 50% 72%, rgba(34, 197, 94, 0.25), rgba(0, 77, 152, 0.28) 65%, rgba(10, 20, 40, 0.7));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .score-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 16px 0 20px;
+    }
+
+    .summary-box {
+      background: rgba(7, 14, 29, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 12px 10px;
+    }
+
+    .summary-box .s-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .summary-box .s-value {
+      font-size: 32px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .summary-box.s-goals .s-value { color: var(--success); }
+    .summary-box.s-misses .s-value { color: var(--danger); }
+
+    .trophy-icon {
+      font-size: 46px;
+      margin-bottom: 6px;
+      display: block;
+      animation: bounceTrophy 1.4s infinite ease-in-out;
+    }
+
+    @keyframes bounceTrophy {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.06); }
+    }
+
+    /* Primary Arcade Buttons */
+    .arcade-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: none;
+      border-radius: 16px;
+      padding: 14px 32px;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #ffffff;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--barca-blue) 0%, var(--barca-red) 100%);
+      border-bottom: 4px solid #590024;
+      box-shadow: 0 8px 22px rgba(165, 0, 68, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    .arcade-btn:hover {
+      filter: brightness(1.1);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(165, 0, 68, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+
+    .arcade-btn:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    .arcade-btn.gold-btn {
+      background: linear-gradient(135deg, #f59e0b 0%, #eab308 55%, #ca8a04 100%);
+      color: #111827;
+      border-bottom: 4px solid #854d0e;
+      box-shadow: 0 8px 22px rgba(234, 179, 8, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    /* =========================================================================
+       BOTTOM CONTROLS BAR (OUTSIDE CANVAS - GREAT FOR MOBILE & DESKTOP)
+       ========================================================================= */
+    .controls-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(10, 20, 42, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 10px 16px;
+      flex-wrap: wrap;
+    }
+
+    .control-hint {
+      font-size: 13px;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .control-hint strong {
+      color: var(--barca-gold);
+    }
+
+    .shoot-btn {
+      padding: 13px 34px;
+      font-size: 18px;
+      min-width: 170px;
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      border-bottom: 4px solid #14532d;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .shoot-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      transform: none;
+      filter: grayscale(0.3);
+    }
+
+    /* Responsive tweaks for smaller phones */
+    @media (max-width: 640px) {
+      .game-shell {
+        padding: 6px 8px 12px;
+        gap: 8px;
+      }
+
+      .hud-bar {
+        padding: 8px 10px;
+        gap: 8px;
+      }
+
+      .brand-mini {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .stats-group {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .stat-pill {
+        flex: 1;
+        justify-content: center;
+        padding: 5px 6px;
+        font-size: 12px;
+      }
+
+      .stat-pill .value {
+        font-size: 15px;
+      }
+
+      .controls-bar {
+        flex-direction: column;
+        text-align: center;
+        padding: 10px 12px;
+      }
+
+      .control-hint {
+        justify-content: center;
+        font-size: 12px;
+      }
+
+      .shoot-btn {
+        width: 100%;
+        padding: 15px 24px;
+        font-size: 19px;
+      }
+
+      .overlay-card {
+        padding: 18px 16px;
+      }
+
+      canvas#gigiPreviewCanvas {
+        width: 120px;
+        height: 104px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <!-- TOP HUD BAR -->
+    <header class="hud-bar" aria-label="Game Scoreboard">
+      <div class="brand-mini">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="crest-badge">10</div>
+          <div class="brand-text">
+            <h1>GScoresG</h1>
+            <span>Gigi's Football Challenge</span>
+          </div>
+        </div>
+        <div class="hud-actions" id="mobileHudActions"></div>
+      </div>
+
+      <div class="stats-group">
+        <div class="stat-pill goals">
+          <span class="label">Goals:</span>
+          <span class="value" id="hudGoals">0</span>
+        </div>
+        <div class="stat-pill misses">
+          <span class="label">Misses:</span>
+          <span class="value" id="hudMisses">0</span>
+        </div>
+        <div class="stat-pill attempts">
+          <span class="label">Attempts:</span>
+          <span class="value" id="hudAttempts">10</span>
+        </div>
+      </div>
+
+      <div class="hud-actions" id="desktopHudActions">
+        <button class="icon-btn" id="soundToggleBtn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+        <button class="icon-btn" id="quickRestartBtn" title="Restart Match" aria-label="Restart Match">↻</button>
+      </div>
+
+      <!-- 10-shot visual tracker -->
+      <div class="attempt-dots" id="attemptDots" aria-label="Shot History"></div>
+    </header>
+
+    <!-- MAIN GAME CANVAS STAGE -->
+    <main class="stage-container" id="stageContainer">
+      <canvas id="gameCanvas" aria-label="GScoresG Football Pitch"></canvas>
+
+      <!-- START SCREEN OVERLAY -->
+      <section class="overlay" id="startOverlay">
+        <div class="overlay-card">
+          <div class="blaugrana-ribbon"></div>
+          <h2 class="overlay-title">GScoresG</h2>
+          <p class="overlay-subtitle">Gigi's Football Challenge</p>
+          <p class="overlay-tagline">Can you defeat your university?</p>
+
+          <div class="start-preview-wrap">
+            <canvas id="gigiPreviewCanvas" width="296" height="256" aria-label="Gigi with football"></canvas>
+          </div>
+
+          <button class="arcade-btn gold-btn" id="startGameBtn">⚽ START GAME</button>
+        </div>
+      </section>
+
+      <!-- WIN SCREEN OVERLAY -->
+      <section class="overlay hidden" id="winOverlay">
+        <div class="overlay-card">
+          <span class="trophy-icon" aria-hidden="true">🏆</span>
+          <div class="blaugrana-ribbon"></div>
+          <h2 class="overlay-title win-title">GIGI WINS!</h2>
+          <p class="overlay-subtitle">You defeated your university!</p>
+
+          <div class="score-summary">
+            <div class="summary-box s-goals">
+              <div class="s-label">Goals</div>
+              <div class="s-value" id="winGoals">0</div>
+            </div>
+            <div class="summary-box s-misses">
+              <div class="s-label">Misses</div>
+              <div class="s-value" id="winMisses">0</div>
+            </div>
+          </div>
+
+          <button class="arcade-btn gold-btn" id="winPlayAgainBtn">⚽ PLAY AGAIN</button>
+        </div>
+      </section>
+
+      <!-- GAME OVER SCREEN OVERLAY -->
+      <section class="overlay hidden" id="loseOverlay">
+        <div class="overlay-card">
+          <span class="trophy-icon" aria-hidden="true">🧤</span>
+          <div class="blaugrana-ribbon"></div>
+          <h2 class="overlay-title lose-title">THE UNIVERSITY WINS!</h2>
+          <p class="overlay-subtitle">The university keeper held strong. Ready for a rematch?</p>
+
+          <div class="score-summary">
+            <div class="summary-box s-goals">
+              <div class="s-label">Goals</div>
+              <div class="s-value" id="loseGoals">0</div>
+            </div>
+            <div class="summary-box s-misses">
+              <div class="s-label">Misses</div>
+              <div class="s-value" id="loseMisses">0</div>
+            </div>
+          </div>
+
+          <button class="arcade-btn" id="loseTryAgainBtn">🔄 TRY AGAIN</button>
+        </div>
+      </section>
+
+      <!-- DRAW SCREEN OVERLAY -->
+      <section class="overlay hidden" id="drawOverlay">
+        <div class="overlay-card">
+          <span class="trophy-icon" aria-hidden="true">🤝</span>
+          <div class="blaugrana-ribbon"></div>
+          <h2 class="overlay-title draw-title">IT'S A DRAW!</h2>
+          <p class="overlay-subtitle">Neck and neck! One more shootout to decide the champion?</p>
+
+          <div class="score-summary">
+            <div class="summary-box s-goals">
+              <div class="s-label">Goals</div>
+              <div class="s-value" id="drawGoals">0</div>
+            </div>
+            <div class="summary-box s-misses">
+              <div class="s-label">Misses</div>
+              <div class="s-value" id="drawMisses">0</div>
+            </div>
+          </div>
+
+          <button class="arcade-btn gold-btn" id="drawPlayAgainBtn">⚽ PLAY AGAIN</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM CONTROLS BAR -->
+    <footer class="controls-bar">
+      <div class="control-hint" id="controlHint">
+        <span>🎯</span>
+        <span><strong>Desktop:</strong> Move mouse to aim &amp; click to shoot. <strong>Mobile:</strong> Drag on goal to aim, tap <strong>SHOOT</strong>!</span>
+      </div>
+      <button class="arcade-btn shoot-btn" id="shootBtn" disabled>⚽ SHOOT!</button>
+    </footer>
+  </div>
+
+  <script>
+    /* =========================================================================
+       GScoresG – Gigi's Football Challenge
+       Pure HTML5 Canvas + Web Audio API 2D Penalty Shootout Game
+       ========================================================================= */
+    (function () {
+      "use strict";
+
+      // -----------------------------------------------------------------------
+      // 1. LOGICAL CANVAS CONSTANTS (Virtual 900x560 coordinate space)
+      // -----------------------------------------------------------------------
+      const WORLD_W = 900;
+      const WORLD_H = 560;
+      const MAX_ATTEMPTS = 10;
+
+      // Goal frame geometry (perspective stadium view)
+      const GOAL = {
+        left: 255,
+        right: 645,
+        top: 158,
+        bottom: 318,
+        width: 390,
+        height: 160,
+        postRadius: 6,
+        depthInsetX: 28,
+        depthInsetY: 18
+      };
+
+      // Penalty spot & Gigi starting position
+      const SPOT = { x: WORLD_W / 2, y: 454 };
+      const GIGI_HOME = { x: WORLD_W / 2 - 58, y: 472 };
+
+      // -----------------------------------------------------------------------
+      // 2. DOM ELEMENTS
+      // -----------------------------------------------------------------------
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const stageContainer = document.getElementById("stageContainer");
+
+      const hudGoals = document.getElementById("hudGoals");
+      const hudMisses = document.getElementById("hudMisses");
+      const hudAttempts = document.getElementById("hudAttempts");
+      const attemptDotsEl = document.getElementById("attemptDots");
+
+      const startOverlay = document.getElementById("startOverlay");
+      const winOverlay = document.getElementById("winOverlay");
+      const loseOverlay = document.getElementById("loseOverlay");
+      const drawOverlay = document.getElementById("drawOverlay");
+
+      const startGameBtn = document.getElementById("startGameBtn");
+      const winPlayAgainBtn = document.getElementById("winPlayAgainBtn");
+      const loseTryAgainBtn = document.getElementById("loseTryAgainBtn");
+      const drawPlayAgainBtn = document.getElementById("drawPlayAgainBtn");
+      const shootBtn = document.getElementById("shootBtn");
+      const soundToggleBtn = document.getElementById("soundToggleBtn");
+      const quickRestartBtn = document.getElementById("quickRestartBtn");
+
+      const winGoalsEl = document.getElementById("winGoals");
+      const winMissesEl = document.getElementById("winMisses");
+      const loseGoalsEl = document.getElementById("loseGoals");
+      const loseMissesEl = document.getElementById("loseMisses");
+      const drawGoalsEl = document.getElementById("drawGoals");
+      const drawMissesEl = document.getElementById("drawMisses");
+
+      // -----------------------------------------------------------------------
+      // 3. PROCEDURAL WEB AUDIO ENGINE (Zero external audio files)
+      // -----------------------------------------------------------------------
+      const SoundFX = (() => {
+        let audioCtx = null;
+        let enabled = true;
+
+        function ensureContext() {
+          if (!enabled) return null;
+          try {
+            if (!audioCtx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) audioCtx = new AudioCtx();
+            }
+            if (audioCtx && audioCtx.state === "suspended") {
+              audioCtx.resume();
+            }
+          } catch (e) {
+            return null;
+          }
+          return audioCtx;
+        }
+
+        function createNoiseBuffer(ac, duration) {
+          const bufferSize = Math.floor(ac.sampleRate * duration);
+          const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          return buffer;
+        }
+
+        return {
+          isEnabled: () => enabled,
+          toggle: () => {
+            enabled = !enabled;
+            soundToggleBtn.textContent = enabled ? "🔊" : "🔇";
+            return enabled;
+          },
+          playWhistle: () => {
+            const ac = ensureContext();
+            if (!ac) return;
+            const now = ac.currentTime;
+            const osc = ac.createOscillator();
+            const lfo = ac.createOscillator();
+            const lfoGain = ac.createGain();
+            const gain = ac.createGain();
+
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(2650, now);
+            osc.frequency.exponentialRampToValueAtTime(2820, now + 0.15);
+
+            lfo.frequency.value = 34;
+            lfoGain.gain.value = 95;
+            lfo.connect(lfoGain);
+            lfoGain.connect(osc.frequency);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.11, now + 0.03);
+            gain.gain.setValueAtTime(0.11, now + 0.22);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(now);
+            lfo.start(now);
+            osc.stop(now + 0.35);
+            lfo.stop(now + 0.35);
+          },
+          playKick: () => {
+            const ac = ensureContext();
+            if (!ac) return;
+            const now = ac.currentTime;
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(165, now);
+            osc.frequency.exponentialRampToValueAtTime(42, now + 0.13);
+            gain.gain.setValueAtTime(0.45, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(now);
+            osc.stop(now + 0.16);
+          },
+          playGoal: () => {
+            const ac = ensureContext();
+            if (!ac) return;
+            const now = ac.currentTime;
+
+            // Stadium crowd cheer swell
+            const noise = ac.createBufferSource();
+            noise.buffer = createNoiseBuffer(ac, 1.3);
+            const filter = ac.createBiquadFilter();
+            filter.type = "bandpass";
+            filter.frequency.setValueAtTime(750, now);
+            filter.frequency.linearRampToValueAtTime(1250, now + 0.45);
+            filter.Q.value = 1.2;
+
+            const nGain = ac.createGain();
+            nGain.gain.setValueAtTime(0.01, now);
+            nGain.gain.linearRampToValueAtTime(0.18, now + 0.18);
+            nGain.gain.exponentialRampToValueAtTime(0.001, now + 1.25);
+
+            noise.connect(filter);
+            filter.connect(nGain);
+            nGain.connect(ac.destination);
+            noise.start(now);
+
+            // Celebratory arcade chord (C5 - E5 - G5 - C6)
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach((freq, idx) => {
+              const osc = ac.createOscillator();
+              const g = ac.createGain();
+              osc.type = "triangle";
+              const startT = now + idx * 0.06;
+              osc.frequency.setValueAtTime(freq, startT);
+              g.gain.setValueAtTime(0.001, startT);
+              g.gain.linearRampToValueAtTime(0.11, startT + 0.03);
+              g.gain.exponentialRampToValueAtTime(0.001, startT + 0.55);
+              osc.connect(g);
+              g.connect(ac.destination);
+              osc.start(startT);
+              osc.stop(startT + 0.58);
+            });
+          },
+          playSave: () => {
+            const ac = ensureContext();
+            if (!ac) return;
+            const now = ac.currentTime;
+            // Glove impact thud
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(210, now);
+            osc.frequency.exponentialRampToValueAtTime(65, now + 0.18);
+            g.gain.setValueAtTime(0.35, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+            osc.connect(g);
+            g.connect(ac.destination);
+            osc.start(now);
+            osc.stop(now + 0.22);
+
+            // Short descending "denied" tone
+            const o2 = ac.createOscillator();
+            const g2 = ac.createGain();
+            o2.type = "sawtooth";
+            o2.frequency.setValueAtTime(320, now + 0.05);
+            o2.frequency.linearRampToValueAtTime(195, now + 0.28);
+            g2.gain.setValueAtTime(0.06, now + 0.05);
+            g2.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+            o2.connect(g2);
+            g2.connect(ac.destination);
+            o2.start(now + 0.05);
+            o2.stop(now + 0.32);
+          },
+          playMiss: (hitPost) => {
+            const ac = ensureContext();
+            if (!ac) return;
+            const now = ac.currentTime;
+            if (hitPost) {
+              // Metallic goalpost clang
+              const osc = ac.createOscillator();
+              const g = ac.createGain();
+              osc.type = "square";
+              osc.frequency.setValueAtTime(440, now);
+              osc.frequency.exponentialRampToValueAtTime(290, now + 0.28);
+              g.gain.setValueAtTime(0.14, now);
+              g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+              osc.connect(g);
+              g.connect(ac.destination);
+              osc.start(now);
+              osc.stop(now + 0.32);
+            } else {
+              // Crowd sigh / whoosh
+              const noise = ac.createBufferSource();
+              noise.buffer = createNoiseBuffer(ac, 0.45);
+              const filter = ac.createBiquadFilter();
+              filter.type = "lowpass";
+              filter.frequency.setValueAtTime(900, now);
+              filter.frequency.exponentialRampToValueAtTime(220, now + 0.42);
+              const g = ac.createGain();
+              g.gain.setValueAtTime(0.14, now);
+              g.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+              noise.connect(filter);
+              filter.connect(g);
+              g.connect(ac.destination);
+              noise.start(now);
+            }
+          }
+        };
+      })();
+
+      // -----------------------------------------------------------------------
+      // 4. GAME STATE & ENTITIES
+      // -----------------------------------------------------------------------
+      const state = {
+        phase: "START", // 'START' | 'READY' | 'RUNUP' | 'FLIGHT' | 'RESULT' | 'END'
+        goals: 0,
+        misses: 0,
+        attemptsRemaining: MAX_ATTEMPTS,
+        history: [], // Array of 'goal' | 'miss'
+        shotResolved: false,
+        phaseTimer: 0,
+        globalTime: 0,
+
+        // Aiming target in logical coordinates
+        aim: {
+          x: WORLD_W / 2,
+          y: GOAL.top + GOAL.height * 0.48,
+          isTouching: false
+        },
+
+        // Gigi (Player) state
+        gigi: {
+          x: GIGI_HOME.x,
+          y: GIGI_HOME.y,
+          kickPhase: 0,      // 0..1 animation during runup/kick
+          celebrating: false,
+          celebrateTimer: 0
+        },
+
+        // Goalkeeper (University opponent) state
+        keeper: {
+          x: WORLD_W / 2,
+          y: GOAL.bottom - 14,
+          vx: 150,
+          baseSpeed: 155,
+          dir: 1,
+          state: "PATROL",   // 'PATROL' | 'DIVE' | 'SAVE'
+          diveDir: 0,        // -1 left, 1 right, 0 center
+          diveStartX: WORLD_W / 2,
+          diveStartY: GOAL.bottom - 14,
+          diveTargetX: WORLD_W / 2,
+          diveTargetY: GOAL.bottom - 14,
+          diveProgress: 0,
+          diveAngle: 0,
+          reactionDelay: 0,
+          reacted: false
+        },
+
+        // Football state
+        ball: {
+          x: SPOT.x,
+          y: SPOT.y,
+          startX: SPOT.x,
+          startY: SPOT.y,
+          targetX: WORLD_W / 2,
+          targetY: GOAL.top + 80,
+          radius: 15,
+          scale: 1,
+          spin: 0,
+          flightT: 0,
+          flightDuration: 0.48,
+          arcHeight: 48,
+          vx: 0,
+          vy: 0,
+          vz: 0,
+          z: 0, // Height above ground for post-impact bounce
+          trail: [],
+          inGoal: false,
+          postImpact: false
+        },
+
+        // Net ripple physics
+        net: {
+          impactX: WORLD_W / 2,
+          impactY: GOAL.top + 80,
+          strength: 0
+        },
+
+        // Visual FX: camera shake, banner, confetti, stadium flashes, crowd
+        shake: { time: 0, magnitude: 0 },
+        banner: { text: "", subtext: "", color: "#22c55e", timer: 0, maxTimer: 1.35 },
+        particles: [],
+        flashes: [],
+        crowdExcitement: 0
+      };
+
+      // Pre-generate static stadium crowd spectators for high-FPS rendering
+      const crowdSeats = [];
+      (function generateCrowd() {
+        const fanColors = [
+          "#004d98", "#a50044", "#edbb00", "#1d4ed8", "#dc2626",
+          "#f8fafc", "#38bdf8", "#facc15", "#22c55e", "#e2e8f0"
+        ];
+        for (let row = 0; row < 5; row++) {
+          const y = 68 + row * 18;
+          const count = 58;
+          for (let i = 0; i < count; i++) {
+            const x = 18 + (i * (WORLD_W - 36)) / (count - 1) + (row % 2) * 6;
+            crowdSeats.push({
+              x,
+              y,
+              color: fanColors[(i * 7 + row * 3) % fanColors.length],
+              phase: Math.random() * Math.PI * 2,
+              size: 4.5 + (row * 0.45)
+            });
+          }
+        }
+      })();
+
+      // -----------------------------------------------------------------------
+      // 5. RESPONSIVE CANVAS SIZING
+      // -----------------------------------------------------------------------
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const containerW = stageContainer.clientWidth || WORLD_W;
+        // Keep aspect ratio 900:560 while fitting comfortably on mobile & desktop
+        const maxH = Math.max(260, window.innerHeight - 230);
+        const aspect = WORLD_W / WORLD_H;
+
+        let displayW = containerW;
+        let displayH = displayW / aspect;
+
+        if (displayH > maxH && window.innerWidth > 640) {
+          displayH = maxH;
+          displayW = displayH * aspect;
+        }
+
+        canvas.style.width = Math.floor(displayW) + "px";
+        canvas.style.height = Math.floor(displayH) + "px";
+        canvas.width = Math.floor(displayW * dpr);
+        canvas.height = Math.floor(displayH * dpr);
+
+        ctx.setTransform(canvas.width / WORLD_W, 0, 0, canvas.height / WORLD_H, 0, 0);
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+
+      // Convert client pointer/touch coordinates into virtual 900x560 world space
+      function clientToWorld(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = ((clientX - rect.left) / rect.width) * WORLD_W;
+        const y = ((clientY - rect.top) / rect.height) * WORLD_H;
+        return { x, y };
+      }
+
+      // Clamp aim within a generous region around the goal (allowing misses wide/high!)
+      function setAimPosition(wx, wy) {
+        state.aim.x = Math.max(130, Math.min(WORLD_W - 130, wx));
+        state.aim.y = Math.max(85, Math.min(GOAL.bottom + 8, wy));
+      }
+
+      // -----------------------------------------------------------------------
+      // 6. HUD & SCREEN OVERLAY UPDATES
+      // -----------------------------------------------------------------------
+      function updateHUD() {
+        hudGoals.textContent = state.goals;
+        hudMisses.textContent = state.misses;
+        hudAttempts.textContent = state.attemptsRemaining;
+
+        // Rebuild 10-attempt dots
+        attemptDotsEl.innerHTML = "";
+        for (let i = 0; i < MAX_ATTEMPTS; i++) {
+          const dot = document.createElement("span");
+          dot.className = "attempt-dot";
+          if (i < state.history.length) {
+            dot.classList.add(state.history[i]);
+          } else if (i === state.history.length && state.phase !== "START" && state.phase !== "END") {
+            dot.classList.add("current");
+          }
+          attemptDotsEl.appendChild(dot);
+        }
+
+        // Enable SHOOT button only when ready for a shot
+        shootBtn.disabled = state.phase !== "READY";
+      }
+
+      function hideAllOverlays() {
+        startOverlay.classList.add("hidden");
+        winOverlay.classList.add("hidden");
+        loseOverlay.classList.add("hidden");
+        drawOverlay.classList.add("hidden");
+      }
+
+      function showEndScreen() {
+        state.phase = "END";
+        updateHUD();
+        SoundFX.playWhistle();
+
+        if (state.goals > state.misses) {
+          winGoalsEl.textContent = state.goals;
+          winMissesEl.textContent = state.misses;
+          winOverlay.classList.remove("hidden");
+          spawnConfetti(90, WORLD_W / 2, 160);
+        } else if (state.misses > state.goals) {
+          loseGoalsEl.textContent = state.goals;
+          loseMissesEl.textContent = state.misses;
+          loseOverlay.classList.remove("hidden");
+        } else {
+          drawGoalsEl.textContent = state.goals;
+          drawMissesEl.textContent = state.misses;
+          drawOverlay.classList.remove("hidden");
+          spawnConfetti(45, WORLD_W / 2, 160);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 7. GAME FLOW & RESET LOGIC
+      // -----------------------------------------------------------------------
+      function resetForNextShot() {
+        state.phase = "READY";
+        state.shotResolved = false;
+        state.phaseTimer = 0;
+
+        // Reset Gigi
+        state.gigi.x = GIGI_HOME.x;
+        state.gigi.y = GIGI_HOME.y;
+        state.gigi.kickPhase = 0;
+        state.gigi.celebrating = false;
+        state.gigi.celebrateTimer = 0;
+
+        // Reset ball on penalty spot
+        const b = state.ball;
+        b.x = SPOT.x;
+        b.y = SPOT.y;
+        b.startX = SPOT.x;
+        b.startY = SPOT.y;
+        b.scale = 1;
+        b.spin = 0;
+        b.flightT = 0;
+        b.vx = 0;
+        b.vy = 0;
+        b.vz = 0;
+        b.z = 0;
+        b.trail = [];
+        b.inGoal = false;
+        b.postImpact = false;
+
+        // Reset goalkeeper patrol with slight progressive challenge
+        const k = state.keeper;
+        k.x = WORLD_W / 2 + (Math.random() * 80 - 40);
+        k.y = GOAL.bottom - 14;
+        k.state = "PATROL";
+        k.dir = Math.random() < 0.5 ? -1 : 1;
+        // Speed increases slightly as the shootout progresses
+        const shotNum = MAX_ATTEMPTS - state.attemptsRemaining;
+        k.baseSpeed = 148 + shotNum * 9;
+        k.diveProgress = 0;
+        k.diveAngle = 0;
+        k.reacted = false;
+
+        updateHUD();
+      }
+
+      function startNewGame() {
+        hideAllOverlays();
+        state.goals = 0;
+        state.misses = 0;
+        state.attemptsRemaining = MAX_ATTEMPTS;
+        state.history = [];
+        state.particles = [];
+        state.flashes = [];
+        state.banner.timer = 0;
+        state.net.strength = 0;
+        state.crowdExcitement = 0.25;
+
+        // Default aim inside goal
+        state.aim.x = WORLD_W / 2 + 70;
+        state.aim.y = GOAL.top + 65;
+
+        resetForNextShot();
+        SoundFX.playWhistle();
+      }
+
+      function triggerShot() {
+        // Strictly prevent shooting multiple balls simultaneously
+        if (state.phase !== "READY") return;
+
+        state.phase = "RUNUP";
+        state.phaseTimer = 0;
+        state.shotResolved = false;
+
+        // Lock target coordinates for this shot
+        state.ball.targetX = state.aim.x;
+        state.ball.targetY = state.aim.y;
+        state.ball.startX = SPOT.x;
+        state.ball.startY = SPOT.y;
+
+        // Compute arc height based on shot elevation
+        const heightFactor = Math.max(0.25, (GOAL.bottom - state.aim.y) / GOAL.height);
+        state.ball.arcHeight = 26 + heightFactor * 52;
+        state.ball.flightDuration = 0.44 + Math.abs(state.aim.x - SPOT.x) * 0.00028;
+
+        // Keeper reaction delay (realistic human reflex window)
+        state.keeper.reacted = false;
+        state.keeper.reactionDelay = 0.09 + Math.random() * 0.06;
+
+        updateHUD();
+      }
+
+      // -----------------------------------------------------------------------
+      // 8. SHOT OUTCOME EVALUATION (Guaranteed to run ONCE per shot)
+      // -----------------------------------------------------------------------
+      function resolveShot() {
+        if (state.shotResolved) return;
+        state.shotResolved = true;
+
+        const b = state.ball;
+        const k = state.keeper;
+        const tx = b.targetX;
+        const ty = b.targetY;
+
+        // Check if target is strictly inside the goal frame (accounting for ball radius)
+        const ballGoalRadius = b.radius * 0.55;
+        const insideX = tx >= GOAL.left + GOAL.postRadius + ballGoalRadius * 0.4 &&
+                        tx <= GOAL.right - GOAL.postRadius - ballGoalRadius * 0.4;
+        const insideY = ty >= GOAL.top + GOAL.postRadius + ballGoalRadius * 0.4 &&
+                        ty <= GOAL.bottom + 4;
+        const isOnTarget = insideX && insideY;
+
+        // Check if ball hits the goalpost or crossbar woodwork
+        const nearLeftPost = Math.abs(tx - GOAL.left) <= 13 && ty >= GOAL.top - 10 && ty <= GOAL.bottom + 4;
+        const nearRightPost = Math.abs(tx - GOAL.right) <= 13 && ty >= GOAL.top - 10 && ty <= GOAL.bottom + 4;
+        const nearCrossbar = Math.abs(ty - GOAL.top) <= 13 && tx >= GOAL.left - 10 && tx <= GOAL.right + 10;
+        const hitWoodwork = !isOnTarget && (nearLeftPost || nearRightPost || nearCrossbar);
+
+        // Compute goalkeeper's current body/glove reach at the moment the ball arrives
+        const keeperCenterX = k.x + Math.sin(k.diveAngle) * 20;
+        const keeperCenterY = k.y - 30 + Math.abs(Math.sin(k.diveAngle)) * 12;
+        const dx = tx - keeperCenterX;
+        const dy = ty - keeperCenterY;
+
+        // Elliptical reach hitbox (wider horizontally during dive)
+        const reachX = k.state === "DIVE" ? 56 : 36;
+        const reachY = k.state === "DIVE" ? 42 : 44;
+        const normalizedDist = (dx * dx) / (reachX * reachX) + (dy * dy) / (reachY * reachY);
+        const isSaved = isOnTarget && normalizedDist <= 1.0;
+
+        // Update attempts & score exactly once
+        state.attemptsRemaining = Math.max(0, state.attemptsRemaining - 1);
+
+        if (isOnTarget && !isSaved) {
+          // >>> GOAL! <<<
+          state.goals += 1;
+          state.history.push("goal");
+          b.inGoal = true;
+          b.postImpact = true;
+          b.vx = (tx - SPOT.x) * 0.16;
+          b.vy = 28;
+          b.vz = 55;
+
+          // Trigger net ripple, confetti, crowd cheer, Gigi celebration & camera shake
+          state.net.impactX = tx;
+          state.net.impactY = ty;
+          state.net.strength = 1.0;
+          state.crowdExcitement = 1.0;
+          state.gigi.celebrating = true;
+          state.gigi.celebrateTimer = 0;
+
+          triggerShake(0.28, 7);
+          spawnConfetti(60, tx, ty);
+          spawnStadiumFlashes(10);
+          showBanner("GOAL!", "VISCA GIGI! ⚽", "#22c55e");
+          SoundFX.playGoal();
+        } else if (isSaved) {
+          // >>> SAVED! <<<
+          state.misses += 1;
+          state.history.push("miss");
+          k.state = "SAVE";
+          b.postImpact = true;
+
+          // Deflect ball away from goalkeeper gloves
+          const deflectDir = dx >= 0 ? 1 : -1;
+          b.vx = deflectDir * (170 + Math.random() * 80);
+          b.vy = 95 + Math.random() * 45;
+          b.vz = 150;
+
+          triggerShake(0.18, 5);
+          spawnSaveSparks(tx, ty);
+          showBanner("SAVED!", "GREAT STOP BY UNI KEEPER!", "#f59e0b");
+          SoundFX.playSave();
+        } else {
+          // >>> MISS! <<<
+          state.misses += 1;
+          state.history.push("miss");
+          b.postImpact = true;
+
+          if (hitWoodwork) {
+            b.vx = (tx < WORLD_W / 2 ? -1 : 1) * 145;
+            b.vy = 110;
+            b.vz = 160;
+            triggerShake(0.22, 6);
+            spawnSaveSparks(tx, ty);
+            showBanner("MISS!", "OFF THE WOODWORK!", "#ef4444");
+          } else {
+            b.vx = (tx - SPOT.x) * 0.45;
+            b.vy = -55;
+            b.vz = 40;
+            showBanner("MISS!", "OFF TARGET!", "#ef4444");
+          }
+          SoundFX.playMiss(hitWoodwork);
+        }
+
+        state.phase = "RESULT";
+        state.phaseTimer = 0;
+        updateHUD();
+      }
+
+      // -----------------------------------------------------------------------
+      // 9. VISUAL EFFECTS HELPERS
+      // -----------------------------------------------------------------------
+      function triggerShake(duration, magnitude) {
+        state.shake.time = duration;
+        state.shake.magnitude = magnitude;
+      }
+
+      function showBanner(text, subtext, color) {
+        state.banner.text = text;
+        state.banner.subtext = subtext;
+        state.banner.color = color;
+        state.banner.timer = state.banner.maxTimer;
+      }
+
+      function spawnConfetti(count, originX, originY) {
+        const colors = ["#004d98", "#a50044", "#edbb00", "#ffffff", "#22c55e", "#38bdf8"];
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 70 + Math.random() * 240;
+          state.particles.push({
+            type: "confetti",
+            x: originX + (Math.random() * 40 - 20),
+            y: originY + (Math.random() * 20 - 10),
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 110,
+            size: 5 + Math.random() * 5,
+            color: colors[i % colors.length],
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 12,
+            life: 1.2 + Math.random() * 0.9,
+            maxLife: 2.1
+          });
+        }
+      }
+
+      function spawnSaveSparks(x, y) {
+        for (let i = 0; i < 18; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 60 + Math.random() * 170;
+          state.particles.push({
+            type: "spark",
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: 3 + Math.random() * 3,
+            color: i % 2 === 0 ? "#fde047" : "#ffffff",
+            life: 0.35 + Math.random() * 0.25,
+            maxLife: 0.6
+          });
+        }
+      }
+
+      function spawnStadiumFlashes(count) {
+        for (let i = 0; i < count; i++) {
+          state.flashes.push({
+            x: 35 + Math.random() * (WORLD_W - 70),
+            y: 65 + Math.random() * 82,
+            life: 0.25 + Math.random() * 0.45,
+            maxLife: 0.7
+          });
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 10. SIMULATION UPDATE LOOP (Fixed-clamped dt)
+      // -----------------------------------------------------------------------
+      function update(dt) {
+        state.globalTime += dt;
+
+        // Decay camera shake
+        if (state.shake.time > 0) {
+          state.shake.time = Math.max(0, state.shake.time - dt);
+        }
+
+        // Decay net ripple
+        if (state.net.strength > 0) {
+          state.net.strength = Math.max(0, state.net.strength - dt * 1.15);
+        }
+
+        // Decay crowd excitement gently back to ambient energy
+        if (state.crowdExcitement > 0.12) {
+          state.crowdExcitement = Math.max(0.12, state.crowdExcitement - dt * 0.42);
+        }
+
+        // Decay banner
+        if (state.banner.timer > 0) {
+          state.banner.timer = Math.max(0, state.banner.timer - dt);
+        }
+
+        // Update particles
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.life -= dt;
+          if (p.life <= 0) {
+            state.particles.splice(i, 1);
+            continue;
+          }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.type === "confetti") {
+            p.vy += 260 * dt; // Gravity
+            p.vx *= 0.985;
+            p.rot += p.vRot * dt;
+          } else {
+            p.vx *= 0.92;
+            p.vy *= 0.92;
+          }
+        }
+
+        // Update stadium camera flashes
+        for (let i = state.flashes.length - 1; i >= 0; i--) {
+          state.flashes[i].life -= dt;
+          if (state.flashes[i].life <= 0) state.flashes.splice(i, 1);
+        }
+
+        // Goalkeeper patrol movement during START / READY / RUNUP
+        const k = state.keeper;
+        if (state.phase === "START" || state.phase === "READY" || state.phase === "RUNUP") {
+          const minX = GOAL.left + 48;
+          const maxX = GOAL.right - 48;
+          // Subtle speed wave so keeper feels agile and alive
+          const speedWave = 1 + 0.18 * Math.sin(state.globalTime * 2.7);
+          k.x += k.dir * k.baseSpeed * speedWave * dt;
+          if (k.x >= maxX) {
+            k.x = maxX;
+            k.dir = -1;
+          } else if (k.x <= minX) {
+            k.x = minX;
+            k.dir = 1;
+          }
+        }
+
+        // Phase-specific animations
+        if (state.phase === "RUNUP") {
+          state.phaseTimer += dt;
+          const runupDuration = 0.26;
+          const t = Math.min(1, state.phaseTimer / runupDuration);
+          state.gigi.kickPhase = t;
+          // Move Gigi smoothly toward the ball
+          state.gigi.x = GIGI_HOME.x + (SPOT.x - 24 - GIGI_HOME.x) * t;
+          state.gigi.y = GIGI_HOME.y + (SPOT.y + 8 - GIGI_HOME.y) * t;
+
+          if (t >= 1) {
+            // Strike the ball!
+            state.phase = "FLIGHT";
+            state.phaseTimer = 0;
+            state.ball.flightT = 0;
+            triggerShake(0.1, 3.2);
+            SoundFX.playKick();
+          }
+        } else if (state.phase === "FLIGHT") {
+          state.phaseTimer += dt;
+          const b = state.ball;
+
+          // Keeper reacts after brief delay and initiates dive
+          if (!k.reacted && state.phaseTimer >= k.reactionDelay) {
+            k.reacted = true;
+            k.state = "DIVE";
+            k.diveStartX = k.x;
+            k.diveStartY = k.y;
+            k.diveProgress = 0;
+
+            // Keeper dives toward shot X, clamped to realistic max dive distance
+            const maxDiveReach = 128;
+            const desiredDeltaX = Math.max(-maxDiveReach, Math.min(maxDiveReach, b.targetX - k.x));
+            k.diveTargetX = Math.max(GOAL.left + 30, Math.min(GOAL.right - 30, k.x + desiredDeltaX));
+            k.diveTargetY = Math.max(GOAL.top + 52, Math.min(GOAL.bottom - 10, b.targetY + 18));
+            k.diveDir = desiredDeltaX > 14 ? 1 : desiredDeltaX < -14 ? -1 : 0;
+          }
+
+          // Animate keeper dive
+          if (k.state === "DIVE") {
+            k.diveProgress = Math.min(1, k.diveProgress + dt * 3.1);
+            const easeOut = 1 - Math.pow(1 - k.diveProgress, 3);
+            k.x = k.diveStartX + (k.diveTargetX - k.diveStartX) * easeOut;
+            k.y = k.diveStartY + (k.diveTargetY - k.diveStartY) * easeOut;
+            k.diveAngle = k.diveDir * easeOut * 1.15;
+          }
+
+          // Advance ball flight
+          b.flightT = Math.min(1, b.flightT + dt / b.flightDuration);
+          const t = b.flightT;
+          // Slight curve for top-corner shots
+          const curve = (b.targetX - SPOT.x) * 0.08 * Math.sin(t * Math.PI);
+          const arcY = Math.sin(t * Math.PI) * b.arcHeight;
+
+          b.x = b.startX + (b.targetX - b.startX) * t + curve;
+          b.y = b.startY + (b.targetY - b.startY) * t - arcY;
+          b.scale = 1 - 0.44 * t; // Perspective shrinking as ball approaches goal
+          b.spin += dt * 22;
+
+          // Record glowing ball trail
+          b.trail.push({ x: b.x, y: b.y, scale: b.scale, alpha: 0.7 });
+          if (b.trail.length > 10) b.trail.shift();
+
+          // Resolve once ball reaches the goal plane
+          if (t >= 1) {
+            resolveShot();
+          }
+        } else if (state.phase === "RESULT") {
+          state.phaseTimer += dt;
+          const b = state.ball;
+
+          // Fade out ball trail
+          for (let i = b.trail.length - 1; i >= 0; i--) {
+            b.trail[i].alpha -= dt * 3.5;
+            if (b.trail[i].alpha <= 0) b.trail.splice(i, 1);
+          }
+
+          // Post-impact ball physics (dropping into net or bouncing off gloves/post)
+          if (b.postImpact) {
+            b.x += b.vx * dt;
+            b.y += b.vy * dt;
+            b.vx *= 0.96;
+            b.spin += dt * 8;
+
+            if (b.inGoal) {
+              // Drop gently to the base of the net
+              b.vy += 260 * dt;
+              const floorY = GOAL.bottom - 10;
+              if (b.y > floorY) {
+                b.y = floorY;
+                b.vy = -b.vy * 0.35;
+                b.vx *= 0.7;
+              }
+              b.x = Math.max(GOAL.left + 16, Math.min(GOAL.right - 16, b.x));
+            } else {
+              // Deflected ball bounces outward
+              b.vy += 320 * dt;
+            }
+          }
+
+          // Gigi celebration bounce
+          if (state.gigi.celebrating) {
+            state.gigi.celebrateTimer += dt;
+          }
+
+          // Transition to next shot or final end screen after 1.45s
+          if (state.phaseTimer >= 1.45) {
+            if (state.attemptsRemaining <= 0) {
+              showEndScreen();
+            } else {
+              resetForNextShot();
+            }
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 11. MODULAR CANVAS DRAWING FUNCTIONS
+      //     (Clean geometric shapes so artwork can be swapped easily later)
+      // -----------------------------------------------------------------------
+      function drawStadiumBackground() {
+        // Night stadium sky gradient
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, 210);
+        skyGrad.addColorStop(0, "#050b18");
+        skyGrad.addColorStop(0.55, "#0d1f42");
+        skyGrad.addColorStop(1, "#182b52");
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, WORLD_W, 215);
+
+        // Stadium floodlight towers (Left & Right)
+        const towers = [85, 250, 650, 815];
+        towers.forEach((tx, idx) => {
+          const ty = idx === 0 || idx === 3 ? 34 : 26;
+          // Tower pole
+          ctx.strokeStyle = "#334155";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(tx, 90);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+
+          // Volumetric light cone
+          const beamGrad = ctx.createRadialGradient(tx, ty, 4, tx, ty + 90, 210);
+          beamGrad.addColorStop(0, "rgba(255, 250, 225, 0.34)");
+          beamGrad.addColorStop(0.45, "rgba(186, 230, 253, 0.09)");
+          beamGrad.addColorStop(1, "rgba(186, 230, 253, 0)");
+          ctx.fillStyle = beamGrad;
+          ctx.beginPath();
+          ctx.moveTo(tx - 16, ty);
+          ctx.lineTo(tx + 16, ty);
+          ctx.lineTo(tx + 145, 260);
+          ctx.lineTo(tx - 145, 260);
+          ctx.closePath();
+          ctx.fill();
+
+          // Floodlight housing & bulbs
+          ctx.fillStyle = "#1e293b";
+          ctx.fillRect(tx - 20, ty - 10, 40, 14);
+          ctx.fillStyle = "#fef9c3";
+          for (let b = -14; b <= 14; b += 7) {
+            ctx.beginPath();
+            ctx.arc(tx + b, ty - 3, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+        // Stadium upper roof arch
+        ctx.fillStyle = "#0b152a";
+        ctx.beginPath();
+        ctx.moveTo(0, 56);
+        ctx.quadraticCurveTo(WORLD_W / 2, 34, WORLD_W, 56);
+        ctx.lineTo(WORLD_W, 175);
+        ctx.lineTo(0, 175);
+        ctx.closePath();
+        ctx.fill();
+
+        // Tiered stands concrete rows
+        for (let r = 0; r < 5; r++) {
+          ctx.fillStyle = r % 2 === 0 ? "#13223e" : "#182a4a";
+          ctx.fillRect(0, 62 + r * 18, WORLD_W, 18);
+        }
+
+        // Animated cheering fans in the stands
+        const bounceAmp = 1.1 + state.crowdExcitement * 4.8;
+        const bounceFreq = 4 + state.crowdExcitement * 9;
+        for (let i = 0; i < crowdSeats.length; i++) {
+          const fan = crowdSeats[i];
+          const jump = Math.abs(Math.sin(state.globalTime * bounceFreq + fan.phase)) * bounceAmp;
+          ctx.fillStyle = fan.color;
+          ctx.beginPath();
+          ctx.arc(fan.x, fan.y - jump, fan.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Stadium camera flashes
+        state.flashes.forEach((f) => {
+          const alpha = Math.min(1, f.life / f.maxLife);
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, 4 + (1 - alpha) * 8, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Stadium banners on lower stand wall
+        ctx.fillStyle = "#0a1326";
+        ctx.fillRect(0, 154, WORLD_W, 24);
+
+        const boards = [
+          { x: 10, w: 190, bg: "#004d98", text: "VISCA BARÇA!", color: "#edbb00" },
+          { x: 208, w: 185, bg: "#a50044", text: "GIGI #10", color: "#ffffff" },
+          { x: 401, w: 190, bg: "#0f172a", text: "GScoresG ARENA", color: "#38bdf8" },
+          { x: 599, w: 145, bg: "#065f46", text: "UNI FC", color: "#facc15" },
+          { x: 752, w: 138, bg: "#004d98", text: "PENALTY CUP", color: "#ffffff" }
+        ];
+        ctx.font = "bold 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        boards.forEach((b) => {
+          ctx.fillStyle = b.bg;
+          ctx.fillRect(b.x, 157, b.w, 18);
+          ctx.fillStyle = b.color;
+          ctx.fillText(b.text, b.x + b.w / 2, 166);
+        });
+      }
+
+      function drawPitch() {
+        const horizonY = 178;
+        // Base grass gradient
+        const pitchGrad = ctx.createLinearGradient(0, horizonY, 0, WORLD_H);
+        pitchGrad.addColorStop(0, "#15803d");
+        pitchGrad.addColorStop(0.5, "#16a34a");
+        pitchGrad.addColorStop(1, "#14532d");
+        ctx.fillStyle = pitchGrad;
+        ctx.fillRect(0, horizonY, WORLD_W, WORLD_H - horizonY);
+
+        // Realistic mowed grass stripes (horizontal bands)
+        const bandCount = 9;
+        const bandH = (WORLD_H - horizonY) / bandCount;
+        for (let i = 0; i < bandCount; i++) {
+          if (i % 2 === 0) {
+            ctx.fillStyle = "rgba(255, 255, 255, 0.055)";
+            ctx.fillRect(0, horizonY + i * bandH, WORLD_W, bandH);
+          }
+        }
+
+        // Subtle vertical perspective grass stripes
+        const stripes = 10;
+        for (let i = 0; i < stripes; i += 2) {
+          const topX1 = (i / stripes) * WORLD_W;
+          const topX2 = ((i + 1) / stripes) * WORLD_W;
+          const botX1 = WORLD_W / 2 + (topX1 - WORLD_W / 2) * 1.65;
+          const botX2 = WORLD_W / 2 + (topX2 - WORLD_W / 2) * 1.65;
+          ctx.fillStyle = "rgba(0, 0, 0, 0.045)";
+          ctx.beginPath();
+          ctx.moveTo(topX1, horizonY);
+          ctx.lineTo(topX2, horizonY);
+          ctx.lineTo(botX2, WORLD_H);
+          ctx.lineTo(botX1, WORLD_H);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Crisp white pitch lines
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+        ctx.lineWidth = 3;
+
+        // Goal line
+        ctx.beginPath();
+        ctx.moveTo(0, GOAL.bottom);
+        ctx.lineTo(WORLD_W, GOAL.bottom);
+        ctx.stroke();
+
+        // 6-yard goal box
+        ctx.beginPath();
+        ctx.moveTo(215, GOAL.bottom);
+        ctx.lineTo(175, 376);
+        ctx.lineTo(725, 376);
+        ctx.lineTo(685, GOAL.bottom);
+        ctx.stroke();
+
+        // 18-yard penalty area
+        ctx.beginPath();
+        ctx.moveTo(115, GOAL.bottom);
+        ctx.lineTo(15, 508);
+        ctx.lineTo(885, 508);
+        ctx.lineTo(785, GOAL.bottom);
+        ctx.stroke();
+
+        // Penalty arc
+        ctx.beginPath();
+        ctx.arc(SPOT.x, 508, 95, 0.12 * Math.PI, 0.88 * Math.PI);
+        ctx.stroke();
+
+        // Penalty spot
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.ellipse(SPOT.x, SPOT.y + 8, 8, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawGoal() {
+        const L = GOAL.left;
+        const R = GOAL.right;
+        const T = GOAL.top;
+        const B = GOAL.bottom;
+        const inL = L + GOAL.depthInsetX;
+        const inR = R - GOAL.depthInsetX;
+        const inT = T + GOAL.depthInsetY;
+        const inB = B - 10;
+
+        // Subtle shadow behind the goal
+        ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
+        ctx.beginPath();
+        ctx.moveTo(L, B);
+        ctx.lineTo(inL, inB);
+        ctx.lineTo(inR, inB);
+        ctx.lineTo(R, B);
+        ctx.closePath();
+        ctx.fill();
+
+        // Back net mesh with dynamic ripple when a goal is scored
+        const cols = 20;
+        const rows = 9;
+        const rippleStrength = state.net.strength;
+        const impX = state.net.impactX;
+        const impY = state.net.impactY;
+
+        function netPoint(colIdx, rowIdx) {
+          const u = colIdx / cols;
+          const v = rowIdx / rows;
+          let x = inL + (inR - inL) * u;
+          let y = inT + (inB - inT) * v;
+
+          if (rippleStrength > 0.01) {
+            const dist = Math.hypot(x - impX, y - impY);
+            const falloff = Math.exp(-dist / 105);
+            const wave = Math.sin(state.globalTime * 28 - dist * 0.08) * 14 * rippleStrength * falloff;
+            x += wave * 0.65;
+            y += wave;
+          }
+          return { x, y };
+        }
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.38)";
+        ctx.lineWidth = 1.25;
+
+        // Vertical back net strands
+        for (let c = 0; c <= cols; c++) {
+          ctx.beginPath();
+          for (let r = 0; r <= rows; r++) {
+            const pt = netPoint(c, r);
+            if (r === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.stroke();
+        }
+
+        // Horizontal back net strands
+        for (let r = 0; r <= rows; r++) {
+          ctx.beginPath();
+          for (let c = 0; c <= cols; c++) {
+            const pt = netPoint(c, r);
+            if (c === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.stroke();
+        }
+
+        // Side & top net panels (connecting front posts to back net)
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+        for (let r = 0; r <= rows; r++) {
+          const v = r / rows;
+          // Left side net
+          ctx.beginPath();
+          ctx.moveTo(L, T + (B - T) * v);
+          ctx.lineTo(inL, inT + (inB - inT) * v);
+          ctx.stroke();
+          // Right side net
+          ctx.beginPath();
+          ctx.moveTo(R, T + (B - T) * v);
+          ctx.lineTo(inR, inT + (inB - inT) * v);
+          ctx.stroke();
+        }
+        for (let c = 0; c <= cols; c++) {
+          const u = c / cols;
+          // Top roof net
+          ctx.beginPath();
+          ctx.moveTo(L + (R - L) * u, T);
+          ctx.lineTo(inL + (inR - inL) * u, inT);
+          ctx.stroke();
+        }
+
+        // Back support stanchions
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(L, T); ctx.lineTo(inL, inT); ctx.lineTo(inL, inB);
+        ctx.moveTo(R, T); ctx.lineTo(inR, inT); ctx.lineTo(inR, inB);
+        ctx.stroke();
+
+        // Front Goal Frame (Left post, Right post, Crossbar)
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        // Outer metallic shadow
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 11;
+        ctx.beginPath();
+        ctx.moveTo(L, B);
+        ctx.lineTo(L, T);
+        ctx.lineTo(R, T);
+        ctx.lineTo(R, B);
+        ctx.stroke();
+
+        // Bright white post face
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(L, B);
+        ctx.lineTo(L, T);
+        ctx.lineTo(R, T);
+        ctx.lineTo(R, B);
+        ctx.stroke();
+      }
+
+      // -----------------------------------------------------------------------
+      // CHARACTER 1: UNIVERSITY GOALKEEPER (Geometric shapes for easy art swap)
+      // -----------------------------------------------------------------------
+      function drawGoalkeeper(targetCtx, k) {
+        targetCtx.save();
+
+        // Ground shadow
+        targetCtx.fillStyle = "rgba(0, 0, 0, 0.34)";
+        targetCtx.beginPath();
+        targetCtx.ellipse(k.x, GOAL.bottom - 2, k.state === "DIVE" ? 36 : 22, 6, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        const idleBob = k.state === "PATROL" ? Math.abs(Math.sin(state.globalTime * 7.5)) * 3.5 : 0;
+        targetCtx.translate(k.x, k.y - idleBob);
+        targetCtx.rotate(k.diveAngle);
+
+        // Legs (University dark-green shorts & socks)
+        targetCtx.lineWidth = 8;
+        targetCtx.lineCap = "round";
+        targetCtx.strokeStyle = "#064e3b";
+        targetCtx.beginPath();
+        targetCtx.moveTo(-7, -20);
+        targetCtx.lineTo(k.state === "DIVE" ? -16 : -10, 0);
+        targetCtx.moveTo(7, -20);
+        targetCtx.lineTo(k.state === "DIVE" ? 16 : 10, 0);
+        targetCtx.stroke();
+
+        // Boots
+        targetCtx.fillStyle = "#111827";
+        targetCtx.fillRect(-15, -3, 10, 5);
+        targetCtx.fillRect(5, -3, 10, 5);
+
+        // Shorts
+        targetCtx.fillStyle = "#065f46";
+        targetCtx.fillRect(-13, -30, 26, 13);
+
+        // Goalkeeper Jersey (Bright neon lime-yellow University kit)
+        targetCtx.fillStyle = "#facc15";
+        targetCtx.beginPath();
+        targetCtx.roundRect(-15, -56, 30, 28, 6);
+        targetCtx.fill();
+
+        // University chest stripe & badge
+        targetCtx.fillStyle = "#065f46";
+        targetCtx.fillRect(-15, -45, 30, 7);
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.font = "bold 7px sans-serif";
+        targetCtx.textAlign = "center";
+        targetCtx.fillText("UNI", 0, -40);
+
+        // Arms & Goalkeeper Gloves (outstretched during dive!)
+        targetCtx.strokeStyle = "#facc15";
+        targetCtx.lineWidth = 7;
+        const armSpreadX = k.state === "DIVE" ? 32 : 23;
+        const armRaiseY = k.state === "DIVE" ? -64 : -48;
+
+        // Left arm
+        targetCtx.beginPath();
+        targetCtx.moveTo(-13, -51);
+        targetCtx.lineTo(-armSpreadX, armRaiseY);
+        targetCtx.stroke();
+        // Right arm
+        targetCtx.beginPath();
+        targetCtx.moveTo(13, -51);
+        targetCtx.lineTo(armSpreadX, armRaiseY);
+        targetCtx.stroke();
+
+        // Gloves (bright orange/white)
+        targetCtx.fillStyle = "#f97316";
+        targetCtx.beginPath();
+        targetCtx.arc(-armSpreadX, armRaiseY, 6.5, 0, Math.PI * 2);
+        targetCtx.arc(armSpreadX, armRaiseY, 6.5, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.strokeStyle = "#ffffff";
+        targetCtx.lineWidth = 1.5;
+        targetCtx.stroke();
+
+        // Head
+        targetCtx.fillStyle = "#f1c27d";
+        targetCtx.beginPath();
+        targetCtx.arc(0, -66, 10.5, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        // Hair
+        targetCtx.fillStyle = "#1e293b";
+        targetCtx.beginPath();
+        targetCtx.arc(0, -69, 10.5, Math.PI, Math.PI * 2);
+        targetCtx.fill();
+
+        // Eyes
+        targetCtx.fillStyle = "#0f172a";
+        targetCtx.beginPath();
+        targetCtx.arc(-3.5, -66, 1.5, 0, Math.PI * 2);
+        targetCtx.arc(3.5, -66, 1.5, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        targetCtx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // CHARACTER 2: GIGI (FC Barcelona Blaugrana Kit - Geometric shapes)
+      // -----------------------------------------------------------------------
+      function drawGigi(targetCtx, x, y, options) {
+        const opts = options || {};
+        const scale = opts.scale || 1;
+        const kickPhase = opts.kickPhase || 0;
+        const celebrating = opts.celebrating || false;
+        const celebrateT = opts.celebrateTimer || 0;
+        const frontView = opts.frontView || false;
+
+        targetCtx.save();
+        targetCtx.translate(x, y);
+        targetCtx.scale(scale, scale);
+
+        const jumpY = celebrating ? Math.abs(Math.sin(celebrateT * 11)) * 18 : 0;
+
+        // Ground shadow
+        targetCtx.fillStyle = "rgba(0, 0, 0, 0.35)";
+        targetCtx.beginPath();
+        targetCtx.ellipse(0, 4, 24 - jumpY * 0.25, 7, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        targetCtx.translate(0, -jumpY);
+
+        // Kick leg swing animation
+        const rightLegSwing = kickPhase > 0 ? Math.sin(kickPhase * Math.PI) * 20 : 0;
+
+        // Legs (Skin + Blaugrana socks)
+        targetCtx.lineCap = "round";
+        // Left planted leg
+        targetCtx.strokeStyle = "#e0ac69";
+        targetCtx.lineWidth = 10;
+        targetCtx.beginPath();
+        targetCtx.moveTo(-9, -32);
+        targetCtx.lineTo(-11, -12);
+        targetCtx.stroke();
+        // Left sock
+        targetCtx.strokeStyle = "#004d98";
+        targetCtx.beginPath();
+        targetCtx.moveTo(-11, -14);
+        targetCtx.lineTo(-12, -2);
+        targetCtx.stroke();
+
+        // Right kicking leg
+        targetCtx.strokeStyle = "#e0ac69";
+        targetCtx.beginPath();
+        targetCtx.moveTo(9, -32);
+        targetCtx.lineTo(12 + rightLegSwing * 0.4, -12 - rightLegSwing * 0.5);
+        targetCtx.stroke();
+        targetCtx.strokeStyle = "#004d98";
+        targetCtx.beginPath();
+        targetCtx.moveTo(12 + rightLegSwing * 0.4, -14 - rightLegSwing * 0.5);
+        targetCtx.lineTo(13 + rightLegSwing * 0.7, -2 - rightLegSwing * 0.7);
+        targetCtx.stroke();
+
+        // Football boots (gold/red accents)
+        targetCtx.fillStyle = "#111827";
+        targetCtx.fillRect(-18, -5, 13, 6);
+        targetCtx.fillRect(7 + rightLegSwing * 0.7, -5 - rightLegSwing * 0.7, 13, 6);
+        targetCtx.fillStyle = "#edbb00";
+        targetCtx.fillRect(-15, -3, 7, 2);
+        targetCtx.fillRect(10 + rightLegSwing * 0.7, -3 - rightLegSwing * 0.7, 7, 2);
+
+        // Navy Barça Shorts
+        targetCtx.fillStyle = "#003366";
+        targetCtx.beginPath();
+        targetCtx.roundRect(-18, -46, 36, 18, 5);
+        targetCtx.fill();
+
+        // FC Barcelona-inspired Blaugrana Jersey (Blue & Red vertical stripes!)
+        targetCtx.save();
+        targetCtx.beginPath();
+        targetCtx.roundRect(-20, -82, 40, 38, 8);
+        targetCtx.clip();
+
+        // Base blue
+        targetCtx.fillStyle = "#004d98";
+        targetCtx.fillRect(-20, -82, 40, 38);
+        // Red stripes
+        targetCtx.fillStyle = "#a50044";
+        targetCtx.fillRect(-12, -82, 8, 38);
+        targetCtx.fillRect(4, -82, 8, 38);
+        // Gold collar trim
+        targetCtx.fillStyle = "#edbb00";
+        targetCtx.fillRect(-10, -82, 20, 4);
+        targetCtx.restore();
+
+        // Back number "10" & "GIGI" during gameplay (or crest on front preview)
+        if (!frontView) {
+          targetCtx.fillStyle = "#edbb00";
+          targetCtx.font = "bold 8px sans-serif";
+          targetCtx.textAlign = "center";
+          targetCtx.fillText("GIGI", 0, -70);
+          targetCtx.font = "900 16px sans-serif";
+          targetCtx.fillText("10", 0, -54);
+        } else {
+          // Small Barça-inspired crest badge on chest
+          targetCtx.fillStyle = "#edbb00";
+          targetCtx.beginPath();
+          targetCtx.arc(9, -69, 4.5, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.fillStyle = "#004d98";
+          targetCtx.fillRect(6, -71, 3, 4);
+          targetCtx.fillStyle = "#a50044";
+          targetCtx.fillRect(9, -71, 3, 4);
+        }
+
+        // Arms (raised in triumph when celebrating!)
+        targetCtx.strokeStyle = "#004d98";
+        targetCtx.lineWidth = 9;
+        const armAngleY = celebrating ? -102 : -58;
+        const armEndX = celebrating ? 28 : 24;
+
+        targetCtx.beginPath();
+        targetCtx.moveTo(-18, -74);
+        targetCtx.lineTo(-armEndX, armAngleY);
+        targetCtx.moveTo(18, -74);
+        targetCtx.lineTo(armEndX, armAngleY);
+        targetCtx.stroke();
+
+        // Hands
+        targetCtx.fillStyle = "#e0ac69";
+        targetCtx.beginPath();
+        targetCtx.arc(-armEndX, armAngleY, 4.5, 0, Math.PI * 2);
+        targetCtx.arc(armEndX, armAngleY, 4.5, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        // Head
+        targetCtx.fillStyle = "#e0ac69";
+        targetCtx.beginPath();
+        targetCtx.arc(0, -95, 13.5, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        // Styled dark hair
+        targetCtx.fillStyle = "#1c1917";
+        targetCtx.beginPath();
+        targetCtx.arc(0, -98, 14, Math.PI * 0.92, Math.PI * 2.08);
+        targetCtx.fill();
+
+        if (frontView) {
+          // Friendly smile & eyes for Start Screen preview
+          targetCtx.fillStyle = "#111827";
+          targetCtx.beginPath();
+          targetCtx.arc(-4.5, -95, 1.8, 0, Math.PI * 2);
+          targetCtx.arc(4.5, -95, 1.8, 0, Math.PI * 2);
+          targetCtx.fill();
+
+          targetCtx.strokeStyle = "#7c2d12";
+          targetCtx.lineWidth = 2;
+          targetCtx.beginPath();
+          targetCtx.arc(0, -92, 4.5, 0.15 * Math.PI, 0.85 * Math.PI);
+          targetCtx.stroke();
+        }
+
+        targetCtx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // FOOTBALL (Classic Pentagon Pattern + Dynamic Shadow + Speed Trail)
+      // -----------------------------------------------------------------------
+      function drawFootball(targetCtx, x, y, radius, spin, groundY) {
+        // Ground shadow (scales with height above ground)
+        if (typeof groundY === "number") {
+          const height = Math.max(0, groundY - y);
+          const shadowScale = Math.max(0.35, 1 - height / 240);
+          targetCtx.fillStyle = `rgba(0, 0, 0, ${0.34 * shadowScale})`;
+          targetCtx.beginPath();
+          targetCtx.ellipse(x, groundY + radius * 0.55, radius * 1.15 * shadowScale, radius * 0.42 * shadowScale, 0, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+
+        targetCtx.save();
+        targetCtx.translate(x, y);
+
+        // White sphere with 3D lighting gradient
+        const grad = targetCtx.createRadialGradient(-radius * 0.35, -radius * 0.35, radius * 0.15, 0, 0, radius);
+        grad.addColorStop(0, "#ffffff");
+        grad.addColorStop(0.7, "#e2e8f0");
+        grad.addColorStop(1, "#94a3b8");
+        targetCtx.fillStyle = grad;
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, radius, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        // Clip inside ball and draw rotating pentagon panels
+        targetCtx.save();
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, radius, 0, Math.PI * 2);
+        targetCtx.clip();
+        targetCtx.rotate(spin);
+
+        targetCtx.fillStyle = "#1e293b";
+        // Center pentagon
+        drawPentagon(targetCtx, 0, 0, radius * 0.38);
+        // Surrounding partial pentagons
+        for (let i = 0; i < 5; i++) {
+          const a = (i * Math.PI * 2) / 5;
+          drawPentagon(targetCtx, Math.cos(a) * radius * 0.92, Math.sin(a) * radius * 0.92, radius * 0.34);
+        }
+        targetCtx.restore();
+
+        // Subtle crisp outline
+        targetCtx.strokeStyle = "rgba(15, 23, 42, 0.55)";
+        targetCtx.lineWidth = 1.2;
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, radius, 0, Math.PI * 2);
+        targetCtx.stroke();
+
+        targetCtx.restore();
+      }
+
+      function drawPentagon(targetCtx, cx, cy, r) {
+        targetCtx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a = (i * Math.PI * 2) / 5 - Math.PI / 2;
+          const px = cx + Math.cos(a) * r;
+          const py = cy + Math.sin(a) * r;
+          if (i === 0) targetCtx.moveTo(px, py);
+          else targetCtx.lineTo(px, py);
+        }
+        targetCtx.closePath();
+        targetCtx.fill();
+      }
+
+      // -----------------------------------------------------------------------
+      // AIMING INDICATOR (Reticle + Dotted Trajectory Arc)
+      // -----------------------------------------------------------------------
+      function drawAimIndicator() {
+        if (state.phase !== "READY") return;
+
+        const ax = state.aim.x;
+        const ay = state.aim.y;
+        const pulse = 1 + 0.12 * Math.sin(state.globalTime * 7);
+
+        // Check if current aim is inside goal frame for subtle color feedback
+        const onTarget = ax >= GOAL.left + 8 && ax <= GOAL.right - 8 && ay >= GOAL.top + 8 && ay <= GOAL.bottom + 4;
+        const ringColor = onTarget ? "#edbb00" : "#f87171";
+
+        // Dotted trajectory preview curve from ball to reticle
+        ctx.save();
+        ctx.strokeStyle = onTarget ? "rgba(237, 187, 0, 0.5)" : "rgba(248, 113, 113, 0.45)";
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([7, 8]);
+        ctx.beginPath();
+        ctx.moveTo(SPOT.x, SPOT.y);
+        ctx.quadraticCurveTo((SPOT.x + ax) / 2, Math.min(SPOT.y, ay) - 38, ax, ay);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Target reticle
+        ctx.translate(ax, ay);
+        ctx.strokeStyle = ringColor;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 17 * pulse, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Crosshair ticks
+        ctx.beginPath();
+        ctx.moveTo(-24, 0); ctx.lineTo(-10, 0);
+        ctx.moveTo(10, 0); ctx.lineTo(24, 0);
+        ctx.moveTo(0, -24); ctx.lineTo(0, -10);
+        ctx.moveTo(0, 10); ctx.lineTo(0, 24);
+        ctx.stroke();
+
+        // Center dot
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawParticles() {
+        state.particles.forEach((p) => {
+          const alpha = Math.max(0, Math.min(1, p.life / p.maxLife));
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.translate(p.x, p.y);
+          if (p.type === "confetti") {
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          } else {
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        });
+      }
+
+      function drawShotBanner() {
+        if (state.banner.timer <= 0) return;
+
+        const progress = 1 - state.banner.timer / state.banner.maxTimer;
+        const popScale = progress < 0.14 ? 0.65 + (progress / 0.14) * 0.42 : 1.0 + Math.sin(progress * Math.PI) * 0.04;
+        const alpha = state.banner.timer < 0.25 ? state.banner.timer / 0.25 : 1;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(WORLD_W / 2, 118);
+        ctx.scale(popScale, popScale);
+
+        // Sleek pill background
+        ctx.fillStyle = "rgba(7, 14, 29, 0.86)";
+        ctx.strokeStyle = state.banner.color;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.roundRect(-165, -42, 330, 82, 20);
+        ctx.fill();
+        ctx.stroke();
+
+        // Main feedback text ("GOAL!", "SAVED!", "MISS!")
+        ctx.fillStyle = state.banner.color;
+        ctx.font = "900 40px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(state.banner.text, 0, -8);
+
+        // Subtext
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "700 13px sans-serif";
+        ctx.fillText(state.banner.subtext, 0, 24);
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // 12. MASTER RENDER FUNCTION
+      // -----------------------------------------------------------------------
+      function render() {
+        ctx.save();
+
+        // Apply subtle camera shake on powerful shots & impacts
+        if (state.shake.time > 0) {
+          const sx = (Math.random() - 0.5) * 2 * state.shake.magnitude;
+          const sy = (Math.random() - 0.5) * 2 * state.shake.magnitude;
+          ctx.translate(sx, sy);
+        }
+
+        drawStadiumBackground();
+        drawPitch();
+        drawGoal();
+        drawAimIndicator();
+
+        // Draw ball behind keeper if already inside the goal net
+        const b = state.ball;
+        const ballGroundY = state.phase === "FLIGHT"
+          ? SPOT.y + (GOAL.bottom - SPOT.y) * b.flightT
+          : b.inGoal ? GOAL.bottom - 10 : SPOT.y;
+
+        if (b.inGoal) {
+          drawFootball(ctx, b.x, b.y, b.radius * b.scale, b.spin, ballGroundY);
+          drawGoalkeeper(ctx, state.keeper);
+        } else {
+          drawGoalkeeper(ctx, state.keeper);
+
+          // Draw speed trail
+          b.trail.forEach((tr) => {
+            ctx.fillStyle = `rgba(237, 187, 0, ${Math.max(0, tr.alpha * 0.35)})`;
+            ctx.beginPath();
+            ctx.arc(tr.x, tr.y, b.radius * tr.scale * 0.72, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          drawFootball(ctx, b.x, b.y, b.radius * b.scale, b.spin, ballGroundY);
+        }
+
+        // Draw Gigi in the foreground
+        drawGigi(ctx, state.gigi.x, state.gigi.y, {
+          scale: 1.05,
+          kickPhase: state.gigi.kickPhase,
+          celebrating: state.gigi.celebrating,
+          celebrateTimer: state.gigi.celebrateTimer,
+          frontView: false
+        });
+
+        drawParticles();
+        drawShotBanner();
+
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // 13. START SCREEN MINI PREVIEW (Gigi standing with football)
+      // -----------------------------------------------------------------------
+      function renderStartPreview() {
+        const previewCanvas = document.getElementById("gigiPreviewCanvas");
+        if (!previewCanvas) return;
+        const pctx = previewCanvas.getContext("2d");
+        pctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+
+        // Mini pitch floor
+        pctx.fillStyle = "#16a34a";
+        pctx.beginPath();
+        pctx.ellipse(148, 224, 118, 22, 0, 0, Math.PI * 2);
+        pctx.fill();
+
+        // Draw Gigi facing forward in Blaugrana kit
+        drawGigi(pctx, 132, 218, { scale: 1.55, frontView: true });
+
+        // Football resting next to Gigi's boot
+        drawFootball(pctx, 206, 208, 22, 0.35, 220);
+      }
+
+      // -----------------------------------------------------------------------
+      // 14. INPUT HANDLERS (Desktop Mouse + Mobile Touch)
+      // -----------------------------------------------------------------------
+      // Desktop mouse move updates aim
+      canvas.addEventListener("mousemove", (e) => {
+        if (state.phase !== "READY") return;
+        const pt = clientToWorld(e.clientX, e.clientY);
+        setAimPosition(pt.x, pt.y);
+      });
+
+      // Desktop click shoots immediately at aimed spot
+      canvas.addEventListener("mousedown", (e) => {
+        if (e.button !== 0) return;
+        if (state.phase !== "READY") return;
+        const pt = clientToWorld(e.clientX, e.clientY);
+        setAimPosition(pt.x, pt.y);
+        triggerShot();
+      });
+
+      // Mobile touch drag aims smoothly (player then taps big SHOOT button)
+      canvas.addEventListener("touchstart", (e) => {
+        if (state.phase !== "READY") return;
+        e.preventDefault();
+        const touch = e.touches[0];
+        const pt = clientToWorld(touch.clientX, touch.clientY);
+        setAimPosition(pt.x, pt.y);
+        state.aim.isTouching = true;
+      }, { passive: false });
+
+      canvas.addEventListener("touchmove", (e) => {
+        if (state.phase !== "READY") return;
+        e.preventDefault();
+        const touch = e.touches[0];
+        const pt = clientToWorld(touch.clientX, touch.clientY);
+        setAimPosition(pt.x, pt.y);
+      }, { passive: false });
+
+      canvas.addEventListener("touchend", () => {
+        state.aim.isTouching = false;
+      });
+
+      // Buttons
+      shootBtn.addEventListener("click", () => triggerShot());
+      startGameBtn.addEventListener("click", () => startNewGame());
+      winPlayAgainBtn.addEventListener("click", () => startNewGame());
+      loseTryAgainBtn.addEventListener("click", () => startNewGame());
+      drawPlayAgainBtn.addEventListener("click", () => startNewGame());
+      quickRestartBtn.addEventListener("click", () => startNewGame());
+      soundToggleBtn.addEventListener("click", () => SoundFX.toggle());
+
+      // Keyboard spacebar shortcut for shooting
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space" && state.phase === "READY") {
+          e.preventDefault();
+          triggerShot();
+        }
+      });
+
+      // -----------------------------------------------------------------------
+      // 15. MAIN ANIMATION LOOP (Started on window.onload)
+      // -----------------------------------------------------------------------
+      let lastTimestamp = 0;
+
+      function gameLoop(timestamp) {
+        if (!lastTimestamp) lastTimestamp = timestamp;
+        const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+        lastTimestamp = timestamp;
+
+        update(dt);
+        render();
+        requestAnimationFrame(gameLoop);
+      }
+
+      window.onload = function () {
+        resizeCanvas();
+        renderStartPreview();
+        updateHUD();
+        requestAnimationFrame(gameLoop);
+      };
+    })();
+  </script>
+</body>
+</html>
