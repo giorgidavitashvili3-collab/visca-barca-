@@ -1,0 +1,6 @@
+{
+  "name": "GScoresG 3D – Ultimate Penalty Challenge",
+  "description": "3D stadium football penalty shootout simulator with realistic ball physics, adaptive goalkeeper AI, endless level progression, achievements, and real-world penalty analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
